@@ -1,0 +1,68 @@
+name: Python CI Pipeline
+
+# Запускать процесс при любом push в ветку main
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  # 1 ЭТАП: Линтер (Ruff)
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install Ruff
+        run: pip install ruff
+
+      - name: Run Ruff Linter
+        run: ruff check src/
+
+  # 2 ЭТАП: Тесты (Pytest)
+  test:
+    runs-on: ubuntu-latest
+    needs: lint # Запуск только если линтер не нашел ошибок
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          pip install pytest pytest-cov
+          pip install -e .
+
+      - name: Run Tests with Coverage
+        run: pytest --cov=src tests/
+
+  # 3 ЭТАП: Сборка (setup.py sdist)
+  build:
+    runs-on: ubuntu-latest
+    needs: test # Запуск только если тесты успешно пройдены
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Build Source Distribution
+        run: python setup.py sdist
+
+      - name: Save Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-distribution
+          path: dist/

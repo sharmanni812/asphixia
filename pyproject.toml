@@ -1,0 +1,6 @@
+[tool.ruff]
+# включение базовых правил проверки стиля кода (E, F, W)
+select = ["E", "F", "W"]
+ignore = []
+line-length = 88
+target-version = "py39"
